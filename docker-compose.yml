@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: carbonshield-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: carbonshield-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://carbonshield:carbonshield@postgres:5432/carbonshield
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: carbonshield-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=carbonshield
+      - POSTGRES_PASSWORD=carbonshield
+      - POSTGRES_DB=carbonshield
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
